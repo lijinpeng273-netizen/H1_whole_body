@@ -4,6 +4,11 @@ from whole_body_tracking.robots.g1 import G1_ACTION_SCALE, G1_CYLINDER_CFG
 from whole_body_tracking.tasks.tracking.config.g1.agents.rsl_rl_ppo_cfg import LOW_FREQ_SCALE
 from whole_body_tracking.tasks.tracking.tracking_env_cfg import TrackingEnvCfg
 
+"""
+将抽象的 MDP 模板（TrackingEnvCfg）与具体的 G1 机器人参数（电机、身体链节、动作缩放）缝合，
+并派生出 3 个覆盖不同部署场景的训练变体（全传感器/仅板载/低频控制），
+最终通过 Gym 注册将整套配置暴露为可执行的训练任务。
+"""
 
 @configclass
 class G1FlatEnvCfg(TrackingEnvCfg):

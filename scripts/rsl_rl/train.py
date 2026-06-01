@@ -15,6 +15,15 @@ from isaaclab.app import AppLauncher
 # local imports
 import cli_args  # isort: skip
 
+"""
+G1 运动跟踪策略的完整训练入口——它串联了 Isaac Sim 启动、WandB 运动数据下载、Gym 环境构建、自定义 PPO Runner 训练、
+以及带元数据的 ONNX 模型导出这一完整流水线
+
+
+
+"""
+
+
 # add argparse arguments
 parser = argparse.ArgumentParser(description="Train an RL agent with RSL-RL.")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos during training.")
@@ -88,7 +97,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
     env_cfg.seed = agent_cfg.seed
     env_cfg.sim.device = args_cli.device if args_cli.device is not None else env_cfg.sim.device
 
-    # load the motion file from the wandb registry
+    # load the motion file from the wandb registry,从wanbd下载运动数据
     registry_name = args_cli.registry_name
     if ":" not in registry_name:  # Check if the registry name includes alias, if not, append ":latest"
         registry_name += ":latest"

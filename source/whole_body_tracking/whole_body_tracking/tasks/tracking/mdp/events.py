@@ -8,6 +8,18 @@ from isaaclab.assets import Articulation
 from isaaclab.envs.mdp.events import _randomize_prop_by_op
 from isaaclab.managers import SceneEntityCfg
 
+"""
+events.py 定义了 2 个自定义域随机化函数——关节默认位置随机化（模拟制造公差/标定误差）
+和刚体质心随机化（模拟负载变化/装配偏差），在每 episode 启动时执行。
+另外 2 个事件（物理材质随机化、外力推搡）来自 Isaac Lab 内置函数。
+
+通过在每 episode 启动时对关节零位和躯干质心施加随机偏移，
+迫使策略不依赖精确的运动学/动力学参数，而是在一个"模糊的"机器人模型上学会鲁棒控制。
+
+"""
+
+
+
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
 

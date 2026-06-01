@@ -14,6 +14,11 @@ import numpy as np
 
 from isaaclab.app import AppLauncher
 
+"""
+将仅有基座+关节信息的 CSV 运动文件，
+通过 G1 机器人的正向运动学计算补充完整的身体链节位置/姿态/速度数据，插值到策略控制帧率（50Hz），
+并上传到 WandB Artifact Registry 形成版本化的训练数据源。
+"""
 # add argparse arguments
 parser = argparse.ArgumentParser(description="Replay motion from csv file and output to npz file.")
 parser.add_argument("--input_file", type=str, required=True, help="The path to the input motion csv file.")
@@ -57,7 +62,9 @@ from isaaclab.utils.math import axis_angle_from_quat, quat_conjugate, quat_mul, 
 ##
 from whole_body_tracking.robots.g1 import G1_CYLINDER_CFG
 
-
+##
+#最小场景配置，包含一个地面平面、一个天空光源和一个机器人实体（G1），用于在 Isaac Sim 中重放运动数据并导出为 npz 文件。
+##
 @configclass
 class ReplayMotionsSceneCfg(InteractiveSceneCfg):
     """Configuration for a replay motions scene."""

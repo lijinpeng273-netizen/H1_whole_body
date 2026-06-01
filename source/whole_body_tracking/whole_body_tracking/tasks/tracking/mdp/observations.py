@@ -7,16 +7,23 @@ from isaaclab.utils.math import matrix_from_quat, subtract_frame_transforms
 
 from whole_body_tracking.tasks.tracking.mdp.commands import MotionCommand
 
+"""
+✅ 结论：observations.py 定义了运动跟踪任务中坐标系变换的核心逻辑
+将参考运动目标和机器人当前状态统一到"相对于机器人锚点（骨盆）的局部坐标系"中，
+使观测具有平移和偏航不变性。其余观测函数（base_lin_vel、joint_pos_rel 等）由 Isaac Lab 内置库提供。
+"""
+
+
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedEnv
 
-
+#
 def robot_anchor_ori_w(env: ManagerBasedEnv, command_name: str) -> torch.Tensor:
     command: MotionCommand = env.command_manager.get_term(command_name)
     mat = matrix_from_quat(command.robot_anchor_quat_w)
     return mat[..., :2].reshape(mat.shape[0], -1)
 
-
+#
 def robot_anchor_lin_vel_w(env: ManagerBasedEnv, command_name: str) -> torch.Tensor:
     command: MotionCommand = env.command_manager.get_term(command_name)
 

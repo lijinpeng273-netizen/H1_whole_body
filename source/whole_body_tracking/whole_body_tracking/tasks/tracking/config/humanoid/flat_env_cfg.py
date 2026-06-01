@@ -5,7 +5,11 @@ from whole_body_tracking.assets import ASSET_DIR
 from whole_body_tracking.robots.smpl import SMPL_HUMANOID
 from whole_body_tracking.tasks.tracking.tracking_env_cfg import TrackingEnvCfg
 
+"""
 
+
+
+"""
 @configclass
 class HumanoidFlatEnvCfg(TrackingEnvCfg):
     def __post_init__(self):
@@ -21,7 +25,7 @@ class HumanoidFlatEnvCfg(TrackingEnvCfg):
                 ),
             },
         )
-
+        #定义机器人关节的躯干位置和各个关节的映射名称
         self.commands.motion.anchor_body_name = "Torso"
         self.commands.motion.joint_names = [
             "L_Hip_x",
@@ -94,7 +98,7 @@ class HumanoidFlatEnvCfg(TrackingEnvCfg):
             "R_Hand_y",
             "R_Hand_z",
         ]
-
+        #定义身体部位的映射名称
         self.commands.motion.body_names = [
             "Pelvis",
             "L_Knee",

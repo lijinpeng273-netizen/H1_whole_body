@@ -1,6 +1,14 @@
 from isaaclab.utils import configclass
 from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlPpoActorCriticCfg, RslRlPpoAlgorithmCfg
 
+"""
+定义了 G1 策略训练的 PPO 超参数——3 层 ELU 网络 [512,256,128]、30 亿步的训练预算、
+以及针对 sim-to-real 的关键设置（empirical_normalization=True + adaptive 学习率调度）。
+低频变体通过将 num_steps_per_env / gamma / lam 按 LOW_FREQ_SCALE=0.5 等比例缩放，
+保证了不同控制频率下折扣视野和 GAE 偏差-方差权衡在物理时间轴上的一致性。
+"""
+
+
 
 @configclass
 class G1FlatPPORunnerCfg(RslRlOnPolicyRunnerCfg):
