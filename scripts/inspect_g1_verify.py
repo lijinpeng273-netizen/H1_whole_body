@@ -282,8 +282,12 @@ def main():
     print("   重力: OFF (模拟牵引绳悬挂)")
     print("─" * 80)
 
+    import time
     key_cb = make_key_callback(model, data, qpos0, joint_names)
-    mujoco.viewer.launch_passive(model, data, key_callback=key_cb)
+    viewer = mujoco.viewer.launch_passive(model, data, key_callback=key_cb)
+    # launch_passive 是非阻塞的，必须循环等待否则进程退出窗口一闪而过
+    while viewer.is_running():
+        time.sleep(0.1)
 
 
 if __name__ == "__main__":
