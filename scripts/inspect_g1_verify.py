@@ -277,128 +277,13 @@ def main():
 
     # ---------- 7. 启动交互式 Viewer ----------
     print("\n" + "─" * 80)
-    print("🖥️  启动 MuJoCo Viewer...")
-    print("   操作说明:")
-    print("     [G]   — 切换重力 (ON/OFF)")
-    print("     [R]   — 复位到站立姿态")
-    print("     [0]   — 打印当前所有关节角度")
-    print("     [Esc] — 退出 Viewer")
-    print("     🖱️   双击右侧关节名 → 弹出交互式滑块 (MuJoCo 内置)")
-    print("     重力: OFF (模拟牵引绳悬挂)")
+    print("🖥️  启动 MuJoCo Viewer（关闭窗口或按 Esc 退出）")
+    print("   [G] 切换重力  [R] 复位姿态  [0] 打印关节角")
+    print("   重力: OFF (模拟牵引绳悬挂)")
     print("─" * 80)
 
-    # ---------- 7a. GL 环境预检 ----------
-    gl_available = False
-    try:
-        _gl_ctx = mujoco.GLContext(100, 100)
-        _gl_ctx.make_current()
-        _gl_ctx.free()
-        gl_available = True
-    except Exception as e:
-        print(f"\n⚠️  OpenGL 上下文初始化失败: {e}")
-        print("   可能缺少 GPU 驱动或 EGL/GLX 库。跳过 Viewer 启动。")
-
-    if not gl_available:
-        print("   校验输出已完成。可在配置好图形驱动后重新运行以启动 Viewer。")
-        print("─" * 80)
-        return
-
-    # ---------- 7b. 通过子进程启动 Viewer（隔离段错误）----------
-    # viewer 使用 GLFW 创建窗口，若显示后端（GLX/EGL）不完整可能在 C 层
-    # 触发 SIGSEGV，Python try/except 无法捕获。用子进程隔离，通过退出码判断。
-    import subprocess
-    viewer_script = os.path.join(
-        os.path.dirname(os.path.abspath(__file__)),
-        "_viewer_launcher.py",
-    )
-    with open(viewer_script, "w") as f:
-        f.write(f'''#!/usr/bin/env python3
-"""内部脚本 — 由 inspect_g1_verify.py 通过子进程调用以隔离 viewer 崩溃。"""
-import mujoco
-import mujoco.viewer
-import re
-import os
-
-MJCF_PATH = {MJCF_PATH!r}
-ACTUATOR_GROUPS = {ACTUATOR_GROUPS!r}
-TRACKING_BODY_NAMES = {TRACKING_BODY_NAMES!r}
-ANCHOR_BODY_NAME = {ANCHOR_BODY_NAME!r}
-STANDING_POSE = {STANDING_POSE!r}
-
-
-def make_key_callback(model, data, qpos0, joint_names):
-    def key_callback(keycode):
-        if keycode == ord("G"):
-            if model.opt.gravity[2] == 0.0:
-                model.opt.gravity = (0.0, 0.0, -9.81)
-                print("🪨  重力: ON (正常重力 — 机器人将下落)")
-            else:
-                model.opt.gravity = (0.0, 0.0, 0.0)
-                print("🎈 重力: OFF (牵引绳模式 — 机器人悬浮)")
-        elif keycode == ord("R"):
-            data.qpos[:] = qpos0
-            data.qvel[:] = 0.0
-            mujoco.mj_forward(model, data)
-            print("🔄 姿态已复位到初始站立姿态")
-        elif keycode == ord("0"):
-            print("\\n📐 当前关节角度 (弧度):")
-            for idx, jname in joint_names:
-                qpos_index = 7 + (idx - 1)
-                val = data.qpos[qpos_index]
-                print(f"  {{jname:40s}} = {{val:+.4f}}")
-    return key_callback
-
-
-model = mujoco.MjModel.from_xml_path(MJCF_PATH)
-data = mujoco.MjData(model)
-
-joint_names = []
-for i in range(model.njnt):
-    name = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, i)
-    if name and name != "floating_base_joint":
-        joint_names.append((i, name))
-
-qpos0 = model.qpos0.copy()
-qpos0[0:3] = (0.0, 0.0, 0.79)
-qpos0[3:7] = (1.0, 0.0, 0.0, 0.0)
-
-for i, jname in joint_names:
-    for pattern, angle in STANDING_POSE.items():
-        if re.match(pattern, jname):
-            qpos0[7 + (i - 1)] = angle
-            break
-
-data.qpos[:] = qpos0
-model.opt.gravity = (0.0, 0.0, 0.0)
-mujoco.mj_forward(model, data)
-
-key_cb = make_key_callback(model, data, qpos0, joint_names)
-mujoco.viewer.launch_passive(model, data, key_callback=key_cb)
-''')
-    try:
-        result = subprocess.run(
-            [sys.executable, viewer_script],
-            timeout=600,
-        )
-        if result.returncode != 0:
-            exit_signal = result.returncode
-            if exit_signal < 0:
-                signame = {11: "SIGSEGV", 6: "SIGABRT", 8: "SIGFPE"}.get(
-                    abs(exit_signal), f"signal {abs(exit_signal)}"
-                )
-                print(f"\n⚠️  Viewer 进程异常终止 ({signame})，可能是图形驱动不完整。")
-            else:
-                print(f"\n⚠️  Viewer 进程退出码: {result.returncode}")
-            print("   校验输出已完成。")
-    except subprocess.TimeoutExpired:
-        print("\n⚠️  Viewer 运行超时（正常退出用 Esc）。")
-    finally:
-        try:
-            os.remove(viewer_script)
-        except OSError:
-            pass
-
-    print("─" * 80)
+    key_cb = make_key_callback(model, data, qpos0, joint_names)
+    mujoco.viewer.launch_passive(model, data, key_callback=key_cb)
 
 
 if __name__ == "__main__":
