@@ -219,12 +219,13 @@ def main():
     print("   重力: OFF (牵引绳模式)")
     print("=" * 80)
 
-    import time
     key_cb = _make_key_callback(model, data, qpos0, joint_names)
     viewer = mujoco.viewer.launch_passive(model, data, key_callback=key_cb)
-    # launch_passive 是非阻塞的，必须循环等待否则进程退出窗口一闪而过
+    # launch_passive 不运行物理引擎，需要在循环中手动 step
+    # 零重力模式下机器人悬浮，按 G 开启重力后会下落，按 R 复位
     while viewer.is_running():
-        time.sleep(0.1)
+        mujoco.mj_step(model, data, 1)
+        viewer.sync()
 
 
 if __name__ == "__main__":
